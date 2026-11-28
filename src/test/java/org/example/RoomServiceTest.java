@@ -15,6 +15,22 @@ class RoomServiceTest {
     }
 
     @Test
+    void shouldReturnAllRoomsWhenCapacityIsTwo(){
+        // Arrange
+        int requestedCapacity = 2;
+        int expectedSize = 3;
+
+        // Act
+        List<Room> actualRooms = roomService.filterByCapacity(requestedCapacity);
+
+        // Assert
+        Assertions.assertEquals(expectedSize, actualRooms.size());
+        Assertions.assertEquals("Oak", actualRooms.get(0).getName());
+        Assertions.assertEquals("Maple", actualRooms.get(1).getName());
+        Assertions.assertEquals("Cedar", actualRooms.get(2).getName());
+    }
+
+    @Test
     void shouldReturnMatchingRoomsWhenCapacityIsFour(){
         // Arrange
         int requestedCapacity = 4;
