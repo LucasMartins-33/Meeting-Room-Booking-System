@@ -16,4 +16,20 @@ public class RoomService {
     public List<Room> getRooms() {
         return this.rooms;
     }
+
+    public List<Room> filterByCapacity(int capacity){
+
+        if (capacity <= 0) {
+            throw new IllegalArgumentException("Capacity must be a positive integer");
+        }
+        else {
+            List<Room> result = new ArrayList<>();
+            for (Room room : rooms) {
+                if (room.getCapacity() >= capacity) {
+                    result.add(room);
+                }
+            }
+            return result;
+        }
+    }
 }
