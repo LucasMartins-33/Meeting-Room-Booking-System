@@ -56,4 +56,16 @@ class RoomServiceTest {
         Assertions.assertEquals(expectedSize, actualRooms.size());
     }
 
+    @Test
+    void shouldThrowIllegalArgumentExceptionWhenCapacityIsZeroOrNegative() {
+        // Arrange
+        int invalidCapacity = 0;
+        String expectedMessage = "Capacity must be a positive integer";
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> roomService.filterByCapacity(invalidCapacity));
+
+        Assertions.assertEquals(expectedMessage, exception.getMessage());
+    }
 }
