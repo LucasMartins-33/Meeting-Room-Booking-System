@@ -1,6 +1,7 @@
 package org.example;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class RoomService {
@@ -14,7 +15,7 @@ public class RoomService {
     }
 
     public List<Room> getRooms() {
-        return this.rooms;
+        return Collections.unmodifiableList(this.rooms);
     }
 
     public List<Room> filterByCapacity(int capacity){
@@ -29,7 +30,7 @@ public class RoomService {
                     result.add(room);
                 }
             }
-            return result;
+            return Collections.unmodifiableList(result);
         }
     }
 }
