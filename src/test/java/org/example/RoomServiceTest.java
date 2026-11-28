@@ -15,6 +15,21 @@ class RoomServiceTest {
     }
 
     @Test
+    void shouldKeepCatalogUnchangedWhenReturnedCollectionIsModified(){
+        // Arrange
+        List<Room> actualRooms = roomService.filterByCapacity(2);
+        Room newRoom = new Room(4, "Birch", 10);
+
+        // Act & Assert
+        Assertions.assertThrows(
+                UnsupportedOperationException.class, () -> actualRooms.add(newRoom)
+        );
+
+        List<Room> roomAfterAttempt = roomService.filterByCapacity(2);
+        Assertions.assertEquals(3, roomAfterAttempt.size());
+    }
+
+    @Test
     void shouldReturnAllRoomsWhenCapacityIsTwo(){
         // Arrange
         int requestedCapacity = 2;
