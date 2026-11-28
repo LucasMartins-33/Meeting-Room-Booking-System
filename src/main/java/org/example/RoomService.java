@@ -1,0 +1,19 @@
+package org.example;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class RoomService {
+
+    List<Room> rooms = new ArrayList<>();
+
+    public RoomService() {
+        rooms.add(new Room(1, "Oak", 2));
+        rooms.add(new Room(2, "Maple", 4));
+        rooms.add(new Room(3, "Cedar", 8));
+    }
+
+    public List<Room> getRooms() {
+        return this.rooms;
+    }
+}
