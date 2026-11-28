@@ -42,4 +42,18 @@ class RoomServiceTest {
         Assertions.assertEquals(expectedSize, actualRooms.size());
         Assertions.assertEquals("Cedar", actualRooms.get(0).getName());
     }
+
+    @Test
+    void shouldReturnEmptyListWhenCapacityIsNineOrGreater() {
+        // Arrange
+        int requestedCapacity = 9;
+        int expectedSize = 0;
+
+        // Act
+        List<Room> actualRooms = roomService.filterByCapacity(requestedCapacity);
+
+        // Assert
+        Assertions.assertEquals(expectedSize, actualRooms.size());
+    }
+
 }
