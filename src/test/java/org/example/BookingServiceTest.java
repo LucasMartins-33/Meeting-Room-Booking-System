@@ -397,4 +397,24 @@ class BookingServiceTest {
         Assertions.assertEquals(bookingRoomA1.getUniqueId(), afterAttemptIds.get(0));
         Assertions.assertEquals(bookingRoomA2.getUniqueId(), afterAttemptIds.get(1));
     }
+
+    @Test
+    void shouldChangeStatusFromActiveToCancelled() {
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+
+        Booking bookingRoom = bookingService.createBooking(1, "Maria", start, end);
+
+        // Act
+        Booking cancelled = bookingService.cancellationBooking(bookingRoom.getUniqueId());
+
+        // Assert
+        Assertions.assertEquals(BookingStatus.ACTIVE, bookingRoom.getBookingStatus());
+        Assertions.assertEquals(BookingStatus.CANCELLED, cancelled.getBookingStatus());
+
+        Optional<Booking> result = bookingService.searchById(bookingRoom.getUniqueId());
+        Assertions.assertTrue(result.isPresent());
+        Assertions.assertEquals(BookingStatus.CANCELLED, result.get().getBookingStatus());
+    }
 }
