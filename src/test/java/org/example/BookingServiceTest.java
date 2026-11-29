@@ -500,4 +500,41 @@ class BookingServiceTest {
         Assertions.assertEquals(BookingStatus.CANCELLED, result.get().getBookingStatus());
         Assertions.assertEquals(1, bookingService.getBookings().size());
     }
+
+    @Test
+    void shouldKeepCancelledBookingVisibleInRoomHistory(){
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+
+        LocalDateTime start2 = today.atTime(12, 0);
+        LocalDateTime end2 = today.atTime(13, 0);
+
+        Booking bookingRoom1A = bookingService.createBooking(1, "Maria", start, end);
+        Booking bookingRoom1B = bookingService.createBooking(1, "Alex", start2, end2);
+        Booking bookingRoom3 = bookingService.createBooking(3, "Lucas", start, end);
+
+        // Act
+        bookingService.cancellationBooking(bookingRoom1A.getUniqueId());
+
+        // Assert
+        List<Booking> roomHistory = bookingService.findByRoomId(1);
+
+        List<String> roomHistoryIds = roomHistory.stream()
+                .map(booking -> booking.getUniqueId())
+
+                .toList();
+
+        Optional<Booking> cancelledInHistory = roomHistory.stream()
+                .filter(booking -> booking.getUniqueId().equals(bookingRoom1A.getUniqueId()))
+                .findFirst();
+
+        Assertions.assertEquals(2, roomHistory.size());
+        Assertions.assertTrue(roomHistoryIds.contains(bookingRoom1A.getUniqueId()));
+        Assertions.assertTrue(roomHistoryIds.contains(bookingRoom1B.getUniqueId()));
+        Assertions.assertFalse(roomHistoryIds.contains(bookingRoom3.getUniqueId()));
+
+        Assertions.assertTrue(cancelledInHistory.isPresent());
+        Assertions.assertEquals(BookingStatus.CANCELLED, cancelledInHistory.get().getBookingStatus());
+    }
 }
