@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.*;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -245,5 +246,27 @@ class BookingServiceTest {
                 )
         );
         Assertions.assertEquals(1, bookingService.getBookings().size());
+    }
+
+    @Test
+    void shouldFindExistingBookingWithCorrectFields() {
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+        Booking created = bookingService.createBooking(1, "Maria", start, end);
+
+        // Act
+        Optional<Booking> result = bookingService.searchById(created.getUniqueId());
+
+        // Assert
+        Assertions.assertTrue(result.isPresent());
+        Booking found = result.get();
+        Assertions.assertEquals(created, found);
+        Assertions.assertEquals(created.getUniqueId(), found.getUniqueId());
+        Assertions.assertEquals(1, found.getRoomId());
+        Assertions.assertEquals("Maria", found.getOrganizerName());
+        Assertions.assertEquals(start, found.getStartTime());
+        Assertions.assertEquals(end, found.getEndTime());
+        Assertions.assertEquals(BookingStatus.ACTIVE, found.getBookingStatus());
     }
 }
