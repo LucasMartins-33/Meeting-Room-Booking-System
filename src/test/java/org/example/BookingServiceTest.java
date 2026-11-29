@@ -41,4 +41,23 @@ class BookingServiceTest {
         assertEquals(1, bookingService.getBookings().size());
 
     }
+
+    @Test
+    void shouldGenerateUniqueIdsForDifferentBookings(){
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start1 = now.plusHours(1);
+        LocalDateTime end1 = now.plusHours(2);
+
+        LocalDateTime start2 = now.plusHours(2);
+        LocalDateTime end2 = now.plusHours(3);
+
+        // Act
+        Booking firstBooking = bookingService.createBooking(1, "Lucas",start1, end1);
+        Booking secondBooking = bookingService.createBooking(2, "Maria", start2, end2);
+
+        // Assert
+        Assertions.assertNotEquals(firstBooking.getUniqueId(), secondBooking.getUniqueId());
+
+    }
 }
