@@ -100,31 +100,16 @@ class BookingServiceTest {
                 ("Invalid room ID value! Please enter a value from 1 to 3.", exception.getMessage());
     }
 
-    @Test
-    void shouldThrowExceptionWhenTheOrganizerNameIsBlank() {
+    @ParameterizedTest(name = "Should throw exception when organizer is invalid: [{0}]")
+    @CsvSource(value = {
+            "''",
+            "' '",
+            "null"
+    }, nullValues = "null")
+    void shouldThrowExceptionWhenTheOrganizerNameIsBlankOrNull(String invalidOrganizerName) {
         // Arrange
         LocalDateTime start = today.atTime(10, 0);
         LocalDateTime end = today.atTime(11, 0);
-        String invalidOrganizerName = " ";
-
-
-        // Act & Assert
-        IllegalArgumentException exception = Assertions.assertThrows(
-                IllegalArgumentException.class, () -> bookingService.createBooking(
-                        1, invalidOrganizerName, start, end
-                )
-        );
-        Assertions.assertEquals(
-                "The name cannot be left empty", exception.getMessage()
-        );
-    }
-
-    @Test
-    void shouldThrowExceptionWhenTheOrganizerNameIsNull() {
-        // Arrange
-        LocalDateTime start = today.atTime(10, 0);
-        LocalDateTime end = today.atTime(11, 0);
-        String invalidOrganizerName = null;
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
