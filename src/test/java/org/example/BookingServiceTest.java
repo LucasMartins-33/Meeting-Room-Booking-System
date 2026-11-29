@@ -296,4 +296,17 @@ class BookingServiceTest {
         // Assert
         Assertions.assertTrue(bookingHistory.isEmpty());
     }
+
+    @ParameterizedTest(name = "findByRoomId rejects unknown room ID {0}")
+    @ValueSource (ints = {-1, 0, 4, 10})
+    void shouldThrowExceptionWhenFindingBookingsOfUnknownRoom(int invalidRoomId) {
+        // Arrange
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.findByRoomId(invalidRoomId)
+        );
+        Assertions.assertEquals
+                ("The room ID was not found.", exception.getMessage());
+    }
 }
