@@ -135,4 +135,20 @@ class BookingServiceTest {
                 "The name cannot be left empty", exception.getMessage()
         );
     }
+
+    @Test
+    void shouldThrowExceptionWhenStartTimeIsInThePast(){
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start = now.plusHours(-1);
+        LocalDateTime end = now.plusHours(2);
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.createBooking(
+                        1, "Maria", start, end
+                )
+        );
+        Assertions.assertEquals("Booking start time cannot be in the past", exception.getMessage());
+    }
 }
