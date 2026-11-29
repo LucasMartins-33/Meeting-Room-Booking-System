@@ -537,4 +537,29 @@ class BookingServiceTest {
         Assertions.assertTrue(cancelledInHistory.isPresent());
         Assertions.assertEquals(BookingStatus.CANCELLED, cancelledInHistory.get().getBookingStatus());
     }
+
+    @Test
+    void shouldNotAffectOtherBookingsWhenCancelling(){
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+
+        LocalDateTime start2 = today.atTime(12, 0);
+        LocalDateTime end2 = today.atTime(13, 0);
+
+        Booking bookingRoom1A = bookingService.createBooking(1, "Maria", start, end);
+        Booking bookingRoom1B = bookingService.createBooking(1, "Alex", start2, end2);
+
+        // Act
+        bookingService.cancellationBooking(bookingRoom1A.getUniqueId());
+
+        // Assert
+        Optional<Booking> storedBooking1A = bookingService.searchById(bookingRoom1A.getUniqueId());
+        Assertions.assertTrue(storedBooking1A.isPresent());
+        Assertions.assertEquals(BookingStatus.CANCELLED, storedBooking1A.get().getBookingStatus());
+
+        Optional<Booking> storedBooking1B = bookingService.searchById(bookingRoom1B.getUniqueId());
+        Assertions.assertTrue(storedBooking1B.isPresent());
+        Assertions.assertEquals(BookingStatus.ACTIVE, storedBooking1B.get().getBookingStatus());
+    }
 }
