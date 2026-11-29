@@ -23,6 +23,22 @@ class BookingServiceTest {
     }
 
     @Test
+    void shouldThrowExceptionWhenStartTimeIsNull(){
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start = null;
+        LocalDateTime end = now.plusHours(2);
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.createBooking(
+                        1, "Maria", start, end
+                )
+        );
+        Assertions.assertEquals("Start and end times are required.", exception.getMessage());
+    }
+
+    @Test
     void shouldCreateBookingSuccessfully() {
         // Arrange
         LocalDateTime now = LocalDateTime.now(fixedClock);
