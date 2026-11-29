@@ -580,4 +580,47 @@ class BookingServiceTest {
         Assertions.assertTrue(storedBooking.isPresent());
         Assertions.assertEquals(BookingStatus.ACTIVE, storedBooking.get().getBookingStatus());
     }
+
+    @Test
+    void shouldAllowRebookingSameRoomAndIntervalAfterCancellation() {
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+
+        Booking bookingRoom1A = bookingService.createBooking(1, "Lucas", start, end);
+
+        // Act Assert
+        // reject schedule overlaps
+        IllegalStateException exception = Assertions.assertThrows(
+                IllegalStateException.class, () -> bookingService.createBooking(
+                        1, "Maria", start, end)
+        );
+        Assertions.assertEquals("The chosen room already has a scheduled time.", exception.getMessage());
+        Assertions.assertEquals(1, bookingService.getBookings().size());
+
+        // cancel the reservation that was stored
+        bookingService.cancellationBooking(bookingRoom1A.getUniqueId());
+
+        // Schedule an appointment again, following the cancellation.
+        Booking reschedulingRoom = Assertions.assertDoesNotThrow(
+                () -> bookingService.createBooking(
+                        1, "Maria", start, end
+                )
+        );
+
+        Optional<Booking> storedBooking = bookingService.searchById(reschedulingRoom.getUniqueId());
+        Assertions.assertTrue(storedBooking.isPresent());
+        Booking found = storedBooking.get();
+        Assertions.assertEquals(BookingStatus.ACTIVE, found.getBookingStatus());
+        Assertions.assertNotEquals(reschedulingRoom.getUniqueId(), bookingRoom1A.getUniqueId());
+        Assertions.assertEquals(1, found.getRoomId());
+        Assertions.assertEquals("Maria", found.getOrganizerName());
+        Assertions.assertEquals(start, found.getStartTime());
+        Assertions.assertEquals(end, found.getEndTime());
+        Assertions.assertEquals(2, bookingService.getBookings().size());
+
+        Optional<Booking> storedBooking1A = bookingService.searchById(bookingRoom1A.getUniqueId());
+        Assertions.assertTrue(storedBooking1A.isPresent());
+        Assertions.assertEquals(BookingStatus.CANCELLED, storedBooking1A.get().getBookingStatus());
+    }
 }
