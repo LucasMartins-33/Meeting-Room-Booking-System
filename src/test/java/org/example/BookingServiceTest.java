@@ -362,4 +362,29 @@ class BookingServiceTest {
         Assertions.assertEquals(bookingRoomAt12, result.get(1));
         Assertions.assertEquals(bookingRoomAt17, result.get(2));
     }
+
+    @Test
+    void shouldKeepStoredBookingsUnchangedWhenReturnedListIsModified() {
+        // Arrange
+        LocalDateTime start1 = today.atTime(10, 0);
+        LocalDateTime end1 = today.atTime(11, 0);
+
+        LocalDateTime start2 = today.atTime(12, 0);
+        LocalDateTime end2 = today.atTime(13, 0);
+
+        Booking bookingRoomA1 = bookingService.createBooking(1, "Lucas", start1, end1);
+        Booking bookingRoomA2 = bookingService.createBooking(1, "Maria", start2, end2);
+        Booking extraBooking = new Booking(1, "Alex", today.atTime(15, 0), today.atTime(16, 0));
+        List<Booking> actualList = bookingService.findByRoomId(1);
+
+        // Act & Assert
+        Assertions.assertThrows(
+                UnsupportedOperationException.class, () -> actualList.add(extraBooking)
+        );
+
+        List<Booking> afterAttempt = bookingService.findByRoomId(1);
+        Assertions.assertEquals(2, afterAttempt.size());
+        Assertions.assertEquals(bookingRoomA1, afterAttempt.get(0));
+        Assertions.assertEquals(bookingRoomA2, afterAttempt.get(1));
+    }
 }
