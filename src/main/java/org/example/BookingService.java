@@ -55,6 +55,12 @@ public class BookingService {
                 .toList();
     }
 
+    private Optional<Booking> searchOriginalById(String uniqueId){
+        return bookings.stream()
+                .filter(booking -> booking.getUniqueId().equals(uniqueId))
+                .findFirst();
+    }
+
     public Optional<Booking> searchById(String uniqueId) {
         return bookings.stream()
                 .filter(booking -> booking.getUniqueId().equals(uniqueId))
@@ -75,14 +81,16 @@ public class BookingService {
 
     public Booking cancellationBooking(String uniqueId) {
 
-        if (searchById(uniqueId).isEmpty()){
+        if (searchOriginalById(uniqueId).isEmpty()) {
             throw new IllegalArgumentException("The uniqueId " + uniqueId + " was not found, so the booking could not be cancelled.");
         }
 
         Booking result = searchById(uniqueId).get();
         result.cancel();
 
-        return result;
+        Booking original = searchOriginalById(uniqueId).get();
+        original.cancel();
+        return new Booking(original);
     }
 }
 
