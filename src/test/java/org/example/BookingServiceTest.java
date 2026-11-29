@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.*;
 
@@ -93,29 +94,12 @@ class BookingServiceTest {
 
     }
 
-    @Test
-    void shouldThrowExceptionWhenRoomIdIsLessThanOne() {
+    @ParameterizedTest(name = "The ID {0} is invalid, as it exceeds the accepted limits")
+    @ValueSource(ints = {-1, 0, 4, 10})
+    void shouldThrowExceptionWhenRoomIdIsOutOfRange(int invalidRoomId) {
         // Arrange
         LocalDateTime start = today.atTime(10, 0);
-        LocalDateTime end = today.atTime(11, 0);
-        int invalidRoomId = 0;
-
-        // Act & Assert
-        IllegalArgumentException exception = Assertions.assertThrows(
-                IllegalArgumentException.class, () -> bookingService.createBooking(
-                        invalidRoomId, "Mary", start, end
-                )
-        );
-        Assertions.assertEquals
-                ("Invalid room ID value! Please enter a value from 1 to 3.", exception.getMessage());
-    }
-
-    @Test
-    void shouldThrowExceptionWhenRoomIdIsGreaterThanThree() {
-        // Arrange
-        LocalDateTime start = today.atTime(10, 0);
-        LocalDateTime end = today.atTime(11, 0);
-        int invalidRoomId = 4;
+        LocalDateTime end = today.atTime(11, 0);;
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
