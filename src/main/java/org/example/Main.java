@@ -1,5 +1,7 @@
 package org.example;
 
+import java.util.List;
+
 public class Main {
 
     public static String greeting(){
@@ -8,5 +10,22 @@ public class Main {
 
     public static void main(String[] args) {
         System.out.println(greeting());
+
+        RoomService service = new RoomService();
+
+        System.out.println(service.getRooms());
+
+        try {
+            int capacity = 4;
+            List<Room> result = service.filterByCapacity(capacity);
+            System.out.println("Find rooms for " + capacity + " people");
+            for (Room room : result) {
+                System.out.println(room.toString());
+            }
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
     }
 }
