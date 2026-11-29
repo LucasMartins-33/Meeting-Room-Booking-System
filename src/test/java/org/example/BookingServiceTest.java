@@ -482,4 +482,22 @@ class BookingServiceTest {
         Assertions.assertEquals(BookingStatus.CANCELLED, found.getBookingStatus());
         Assertions.assertEquals(BookingStatus.CANCELLED, cancelled.getBookingStatus());
     }
+
+    @Test
+    void shouldKeepCancelledBookingVisibleInLookup(){
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+        Booking bookingRoom = bookingService.createBooking(3, "Lucas", start, end);
+        String uniqueId = bookingRoom.getUniqueId();
+
+        // Act
+        bookingService.cancellationBooking(uniqueId);
+
+        // Assert
+        Optional<Booking> result = bookingService.searchById(uniqueId);
+        Assertions.assertTrue(result.isPresent());
+        Assertions.assertEquals(BookingStatus.CANCELLED, result.get().getBookingStatus());
+        Assertions.assertEquals(1, bookingService.getBookings().size());
+    }
 }
