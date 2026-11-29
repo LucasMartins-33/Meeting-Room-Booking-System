@@ -336,4 +336,30 @@ class BookingServiceTest {
             Assertions.assertEquals(1, booking.getRoomId());
         }
     }
+
+    @Test
+    void shouldReturnBookingsOrderedByStartTime() {
+        // Arrange
+        LocalDateTime start1 = today.atTime(17, 0);
+        LocalDateTime end1 = today.atTime(18, 0);
+
+        LocalDateTime start2 = today.atTime(12, 0);
+        LocalDateTime end2 = today.atTime(13, 0);
+
+        LocalDateTime start3 = today.atTime(10, 0);
+        LocalDateTime end3 = today.atTime(11, 0);
+
+        Booking bookingRoomAt17 = bookingService.createBooking(1, "Maria", start1, end1);
+        Booking bookingRoomAt12 = bookingService.createBooking(1, "Alex", start2, end2);
+        Booking bookingRoomAt10 = bookingService.createBooking(1, "Lucas", start3, end3);
+
+        // Act
+        List<Booking> result = bookingService.findByRoomId(1);
+
+        // Assert
+        Assertions.assertEquals(3, result.size());
+        Assertions.assertEquals(bookingRoomAt10, result.get(0));
+        Assertions.assertEquals(bookingRoomAt12, result.get(1));
+        Assertions.assertEquals(bookingRoomAt17, result.get(2));
+    }
 }
