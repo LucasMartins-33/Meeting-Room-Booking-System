@@ -18,6 +18,15 @@ public class RoomService {
         return Collections.unmodifiableList(this.rooms);
     }
 
+    public boolean existsById(int roomId){
+        for (Room room : rooms){
+            if (room.getId() == roomId){
+                return true;
+            }
+        }
+        return false;
+    }
+
     public List<Room> filterByCapacity(int capacity){
 
         if (capacity <= 0) {
