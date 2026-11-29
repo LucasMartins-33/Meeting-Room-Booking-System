@@ -3,6 +3,8 @@ package org.example;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.*;
 
@@ -210,18 +212,24 @@ class BookingServiceTest {
         );
     }
 
-    @Test
-    void shouldThrowIllegalStateExceptionWhenRoomIsAlreadyBooked(){
+    @ParameterizedTest(name = "new interval {0} - {1} conflicts with 10:00 - 11:00")
+    @CsvSource({
+            "09:30, 10:30",
+            "10:15, 10:45",
+            "09:00, 12:00",
+            "10:00, 11:00"
+    })
+    void shouldThrowIllegalStateExceptionWhenRoomIsAlreadyBooked(LocalTime newStartTime, LocalTime newEndTime){
         // Arrange
-        LocalDateTime start = today.atTime(10, 0);
-        LocalDateTime end = today.atTime(11, 0);
+        LocalDateTime existingStart = today.atTime(10, 0);
+        LocalDateTime existingEnd = today.atTime(11, 0);
 
-        bookingService.createBooking(1, "Lucas", start, end);
+        bookingService.createBooking(1, "Lucas", existingStart, existingEnd);
 
         // Act & Assert
         IllegalStateException exception = Assertions.assertThrows(
                 IllegalStateException.class, () -> bookingService.createBooking(
-                        1, "Maria", start, end
+                        1, "Maria", existingStart, existingEnd
                 )
         );
         Assertions.assertEquals("The chosen room already has a scheduled time.", exception.getMessage());
