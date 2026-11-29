@@ -309,4 +309,31 @@ class BookingServiceTest {
         Assertions.assertEquals
                 ("The room ID was not found.", exception.getMessage());
     }
+
+    @Test
+    void shouldReturnOnlyBookingsOfRequestedRoom() {
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+
+        LocalDateTime start2 = today.atTime(12, 0);
+        LocalDateTime end2 = today.atTime(13, 0);
+
+        Booking bookingRoom1A = bookingService.createBooking(1, "Maria", start, end);
+        Booking bookingRoom1B = bookingService.createBooking(1, "Alex", start2, end2);
+        Booking bookingRoom3 = bookingService.createBooking(3, "Lucas", start, end);
+
+        // Act
+        List<Booking> filteringBookingRoom = bookingService.findByRoomId(1);
+
+        // Assert
+        Assertions.assertTrue(filteringBookingRoom.contains(bookingRoom1A));
+        Assertions.assertTrue(filteringBookingRoom.contains(bookingRoom1B));
+        Assertions.assertFalse(filteringBookingRoom.contains(bookingRoom3));
+        Assertions.assertEquals(2, filteringBookingRoom.size());
+
+        for (Booking booking : filteringBookingRoom) {
+            Assertions.assertEquals(1, booking.getRoomId());
+        }
+    }
 }
