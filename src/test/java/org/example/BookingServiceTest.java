@@ -137,11 +137,15 @@ class BookingServiceTest {
         Assertions.assertEquals("Booking start time cannot be in the past", exception.getMessage());
     }
 
-    @Test
-    void shouldThrowExceptionWhenStartTimeIsAfterEndTime(){
+    @ParameterizedTest(name = "Should throw exception when start={0} and end={1}")
+    @CsvSource({
+            "10:00, 09:00",
+            "10:00, 10:00"
+    })
+    void shouldThrowExceptionWhenBookingTimeIsInvalid(LocalTime startTime, LocalTime endTime) {
         // Arrange
-        LocalDateTime start = today.atTime(10, 0);
-        LocalDateTime end = today.atTime(9, 0);
+        LocalDateTime start = today.atTime(startTime);
+        LocalDateTime end = today.atTime(endTime);
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
@@ -151,23 +155,6 @@ class BookingServiceTest {
         );
         Assertions.assertEquals(
                 "Booking start time must be strictly before end time", exception.getMessage());
-    }
-
-    @Test
-    void shouldThrowExceptionWhenStartTimeIsEqualToTheEndTime(){
-        // Arrange
-        LocalDateTime start = today.atTime(10, 0);
-        LocalDateTime end = today.atTime(10, 0);
-
-        // Act & Assert
-        IllegalArgumentException exception = Assertions.assertThrows(
-                IllegalArgumentException.class, () -> bookingService.createBooking(
-                        1, "Maria", start, end
-                )
-        );
-        Assertions.assertEquals(
-                "Booking start time must be strictly before end time", exception.getMessage()
-        );
     }
 
     @ParameterizedTest(name = "new interval {0} - {1} conflicts with 10:00 - 11:00")
