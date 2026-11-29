@@ -44,8 +44,9 @@ public class BookingService {
         }
 
         Booking booking = new Booking(roomId, organizerName, start, end);
+        Booking copyBooking = new Booking(booking);
         bookings.add(booking);
-        return booking;
+        return copyBooking;
     }
 
     public List<Booking> getBookings() {
