@@ -1,0 +1,46 @@
+package org.example;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class BookingService {
+
+    private List<Booking> bookings = new ArrayList<>();
+    private final Clock clock;
+
+    public BookingService(Clock clock) {
+        this.clock = clock;
+    }
+
+    public Booking createBooking(int roomId, String organizerName, LocalDateTime start, LocalDateTime end) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (start == null || end == null) {
+            throw new IllegalArgumentException("Start and end times are required.");
+        } else if (roomId < 1 || roomId > 3) {
+            throw new IllegalArgumentException("Invalid room ID value! Please enter a value from 1 to 3.");
+        } else if (organizerName == null || organizerName.isBlank()) {
+            throw new IllegalArgumentException("The name cannot be left empty");
+        } else if (start.isBefore(now)) {
+            throw new IllegalArgumentException(("Booking start time cannot be in the past"));
+        } else if (!start.isBefore(end)) {
+            throw new IllegalArgumentException("Booking start time must be strictly before end time");
+        }
+        for (Booking existing : bookings) {
+
+            if (existing.getRoomId() == roomId && existing.getBookingStatus() == BookingStatus.ACTIVE && start.isBefore(existing.getEndTime()) && end.isAfter(existing.getStartTime())) {
+                throw new IllegalStateException("The chosen room already has a scheduled time.");
+            }
+        }
+        Booking booking = new Booking(roomId, organizerName, start, end);
+        bookings.add(booking);
+        return booking;
+    }
+
+    public List<Booking> getBookings() {
+        return Collections.unmodifiableList(this.bookings);
+    }
+}
+
