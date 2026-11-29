@@ -4,30 +4,31 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class BookingServiceTest {
 
     private Clock fixedClock;
+    private LocalDate today;
+    private LocalDate yesterday;
     private BookingService bookingService;
 
     @BeforeEach
     void setUp() {
-        fixedClock = Clock.fixed(Instant.parse("2026-11-20T08:00:00Z"), ZoneId.of("America/Fortaleza"));
+        fixedClock = Clock.fixed(Instant.parse("2026-11-20T08:00:00Z"), ZoneId.of("UTC"));
+        today = LocalDate.now(fixedClock);
+        yesterday = LocalDate.now(fixedClock).minusDays(1);
         bookingService = new BookingService(fixedClock);
     }
 
     @Test
     void shouldThrowExceptionWhenStartTimeIsNull(){
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
         LocalDateTime start = null;
-        LocalDateTime end = now.plusHours(2);
+        LocalDateTime end = today.atTime(10, 0);
+
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
@@ -41,8 +42,7 @@ class BookingServiceTest {
     @Test
     void shouldThrowExceptionWhenEndTimeIsNull(){
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(1);
+        LocalDateTime start = today.atTime(9, 0);
         LocalDateTime end = null;
 
         // Act & Assert
@@ -57,9 +57,8 @@ class BookingServiceTest {
     @Test
     void shouldCreateBookingSuccessfully() {
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(1);
-        LocalDateTime end = now.plusHours(2);
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
 
         // Act
         Booking result = bookingService.createBooking(1, "Lucas", start, end);
@@ -77,12 +76,11 @@ class BookingServiceTest {
     @Test
     void shouldGenerateUniqueIdsForDifferentBookings() {
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start1 = now.plusHours(1);
-        LocalDateTime end1 = now.plusHours(2);
+        LocalDateTime start1 = today.atTime(10, 0);
+        LocalDateTime end1 = today.atTime(11, 0);
 
-        LocalDateTime start2 = now.plusHours(2);
-        LocalDateTime end2 = now.plusHours(3);
+        LocalDateTime start2 = today.atTime(11, 0);
+        LocalDateTime end2 = today.atTime(12, 0);
 
         // Act
         Booking firstBooking = bookingService.createBooking(1, "Lucas", start1, end1);
@@ -96,9 +94,8 @@ class BookingServiceTest {
     @Test
     void shouldThrowExceptionWhenRoomIdIsLessThanOne() {
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(1);
-        LocalDateTime end = now.plusHours(2);
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
         int invalidRoomId = 0;
 
         // Act & Assert
@@ -114,9 +111,8 @@ class BookingServiceTest {
     @Test
     void shouldThrowExceptionWhenRoomIdIsGreaterThanThree() {
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(1);
-        LocalDateTime end = now.plusHours(2);
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
         int invalidRoomId = 4;
 
         // Act & Assert
@@ -132,9 +128,8 @@ class BookingServiceTest {
     @Test
     void shouldThrowExceptionWhenTheOrganizerNameIsBlank() {
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(1);
-        LocalDateTime end = now.plusHours(2);
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
         String invalidOrganizerName = " ";
 
 
@@ -152,9 +147,8 @@ class BookingServiceTest {
     @Test
     void shouldThrowExceptionWhenTheOrganizerNameIsNull() {
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(1);
-        LocalDateTime end = now.plusHours(2);
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
         String invalidOrganizerName = null;
 
         // Act & Assert
@@ -171,9 +165,8 @@ class BookingServiceTest {
     @Test
     void shouldThrowExceptionWhenStartTimeIsInThePast(){
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(-1);
-        LocalDateTime end = now.plusHours(2);
+        LocalDateTime start = yesterday.atTime(10, 0);
+        LocalDateTime end = yesterday.atTime(11, 0);
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
@@ -187,9 +180,8 @@ class BookingServiceTest {
     @Test
     void shouldThrowExceptionWhenStartTimeIsAfterEndTime(){
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(2);
-        LocalDateTime end = now.plusHours(1);
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(9, 0);
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
@@ -204,9 +196,8 @@ class BookingServiceTest {
     @Test
     void shouldThrowExceptionWhenStartTimeIsEqualToTheEndTime(){
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(1);
-        LocalDateTime end = now.plusHours(1);
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(10, 0);
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
@@ -222,9 +213,8 @@ class BookingServiceTest {
     @Test
     void shouldThrowIllegalStateExceptionWhenRoomIsAlreadyBooked(){
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(1);
-        LocalDateTime end = now.plusHours(2);
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
 
         bookingService.createBooking(1, "Lucas", start, end);
 
@@ -240,9 +230,8 @@ class BookingServiceTest {
     @Test
     void shouldCreateBookingSuccessfullyWhenSameTimeButDifferentRoom(){
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start = now.plusHours(1);
-        LocalDateTime end = now.plusHours(2);
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
 
         bookingService.createBooking(1, "Lucas", start, end);
 
@@ -257,12 +246,11 @@ class BookingServiceTest {
     @Test
     void shouldCreateBookingSuccessfullyWhenStartTimeEqualsExistingEndTime(){
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start1 = now.plusHours(1);
-        LocalDateTime end1 = now.plusHours(2);
+        LocalDateTime start1 = today.atTime(10, 0);
+        LocalDateTime end1 = today.atTime(11, 0);
 
-        LocalDateTime start2 = now.plusHours(2);
-        LocalDateTime end2 = now.plusHours(3);
+        LocalDateTime start2 = today.atTime(11, 0);
+        LocalDateTime end2 = today.atTime(12, 0);
 
         bookingService.createBooking(1, "Lucas", start1, end1);
 
@@ -276,12 +264,12 @@ class BookingServiceTest {
     @Test
     void shouldCreateBookingSuccessfullyWhenEndTimeEqualsExistingStartTime(){
         // Arrange
-        LocalDateTime now = LocalDateTime.now(fixedClock);
-        LocalDateTime start1 = now.plusHours(2);
-        LocalDateTime end1 = now.plusHours(3);
+        LocalDateTime start1 = today.atTime(10, 0);
+        LocalDateTime end1 = today.atTime(11, 0);
 
-        LocalDateTime start2 = now.plusHours(1);
-        LocalDateTime end2 = now.plusHours(2);
+        LocalDateTime start2 = today.atTime(9, 0);
+        LocalDateTime end2 = today.atTime(10, 0);
+
 
         bookingService.createBooking(1, "Lucas", start1, end1);
 
