@@ -10,17 +10,19 @@ public class BookingService {
 
     private List<Booking> bookings = new ArrayList<>();
     private final Clock clock;
+    private RoomService roomService;
 
-    public BookingService(Clock clock) {
+    public BookingService(Clock clock, RoomService roomService) {
         this.clock = clock;
+        this.roomService = roomService;
     }
 
     public Booking createBooking(int roomId, String organizerName, LocalDateTime start, LocalDateTime end) {
         LocalDateTime now = LocalDateTime.now(clock);
         if (start == null || end == null) {
             throw new IllegalArgumentException("Start and end times are required.");
-        } else if (roomId < 1 || roomId > 3) {
-            throw new IllegalArgumentException("Invalid room ID value! Please enter a value from 1 to 3.");
+        } else if (!roomService.existsById(roomId)) {
+            throw new IllegalArgumentException("Invalid room ID value! Please enter a valid ID.");
         } else if (organizerName == null || organizerName.isBlank()) {
             throw new IllegalArgumentException("The name cannot be left empty");
         } else if (start.isBefore(now)) {

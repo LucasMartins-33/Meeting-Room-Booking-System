@@ -17,13 +17,15 @@ class BookingServiceTest {
     private LocalDate today;
     private LocalDate yesterday;
     private BookingService bookingService;
+    private RoomService roomService;
 
     @BeforeEach
     void setUp() {
         fixedClock = Clock.fixed(Instant.parse("2026-11-20T08:00:00Z"), ZoneId.of("UTC"));
         today = LocalDate.now(fixedClock);
         yesterday = LocalDate.now(fixedClock).minusDays(1);
-        bookingService = new BookingService(fixedClock);
+        roomService = new RoomService();
+        bookingService = new BookingService(fixedClock, roomService);
     }
 
     @ParameterizedTest(name = "Should throw exception when start={0} or end={1}")
@@ -97,7 +99,7 @@ class BookingServiceTest {
                 )
         );
         Assertions.assertEquals
-                ("Invalid room ID value! Please enter a value from 1 to 3.", exception.getMessage());
+                ("Invalid room ID value! Please enter a valid ID.", exception.getMessage());
     }
 
     @ParameterizedTest(name = "Should throw exception when organizer is invalid: [{0}]")
