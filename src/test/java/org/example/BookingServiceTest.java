@@ -92,7 +92,8 @@ class BookingServiceTest {
     void shouldThrowExceptionWhenRoomIdIsOutOfRange(int invalidRoomId) {
         // Arrange
         LocalDateTime start = today.atTime(10, 0);
-        LocalDateTime end = today.atTime(11, 0);;
+        LocalDateTime end = today.atTime(11, 0);
+        ;
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
@@ -127,7 +128,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenStartTimeIsInThePast(){
+    void shouldThrowExceptionWhenStartTimeIsInThePast() {
         // Arrange
         LocalDateTime start = yesterday.atTime(10, 0);
         LocalDateTime end = yesterday.atTime(11, 0);
@@ -168,7 +169,7 @@ class BookingServiceTest {
             "09:00, 12:00",
             "10:00, 11:00"
     })
-    void shouldThrowIllegalStateExceptionWhenRoomIsAlreadyBooked(LocalTime newStartTime, LocalTime newEndTime){
+    void shouldThrowIllegalStateExceptionWhenRoomIsAlreadyBooked(LocalTime newStartTime, LocalTime newEndTime) {
         // Arrange
         LocalDateTime existingStart = today.atTime(10, 0);
         LocalDateTime existingEnd = today.atTime(11, 0);
@@ -191,9 +192,9 @@ class BookingServiceTest {
             "1, 10:00, 11:00, 1, 09:00, 10:00"
     })
     void shouldCreateBookingSuccessfullyWhenNoConflict(int existingRoomId, LocalTime existingStartTime, LocalTime existingEndTime,
-                                                       int newRoomId, LocalTime newStartTime, LocalTime newEndTime){
+                                                       int newRoomId, LocalTime newStartTime, LocalTime newEndTime) {
         // Arrange
-        LocalDateTime existingStart  = today.atTime(existingStartTime);
+        LocalDateTime existingStart = today.atTime(existingStartTime);
         LocalDateTime existingEnd = today.atTime(existingEndTime);
 
         bookingService.createBooking(existingRoomId, "Lucas", existingStart, existingEnd);
@@ -271,7 +272,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void shouldReturnEmptyWhenBookingIdDoesNotExist(){
+    void shouldReturnEmptyWhenBookingIdDoesNotExist() {
         // Arrange
         LocalDateTime start = today.atTime(10, 0);
         LocalDateTime end = today.atTime(11, 0);
@@ -297,7 +298,7 @@ class BookingServiceTest {
     }
 
     @ParameterizedTest(name = "findByRoomId rejects unknown room ID {0}")
-    @ValueSource (ints = {-1, 0, 4, 10})
+    @ValueSource(ints = {-1, 0, 4, 10})
     void shouldThrowExceptionWhenFindingBookingsOfUnknownRoom(int invalidRoomId) {
         // Arrange
 
@@ -416,5 +417,20 @@ class BookingServiceTest {
         Optional<Booking> result = bookingService.searchById(bookingRoom.getUniqueId());
         Assertions.assertTrue(result.isPresent());
         Assertions.assertEquals(BookingStatus.CANCELLED, result.get().getBookingStatus());
+    }
+    @Test
+    void shouldThrowWhenCancellingUnknownId(){
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+
+        bookingService.createBooking(1, "Maria", start, end);
+        String unknownId = "unknown-id";
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.cancellationBooking(unknownId)
+        );
+        Assertions.assertEquals("The uniqueId " + unknownId + " was not found, so the booking could not be cancelled.", exception.getMessage());
     }
 }
