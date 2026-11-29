@@ -79,14 +79,9 @@ public class BookingService {
 
     public Booking cancellationBooking(String uniqueId) {
 
-        if (searchOriginalById(uniqueId).isEmpty()) {
-            throw new IllegalArgumentException("The uniqueId " + uniqueId + " was not found, so the booking could not be cancelled.");
-        }
-
-        Booking result = searchById(uniqueId).get();
-        result.cancel();
-
-        Booking original = searchOriginalById(uniqueId).get();
+        Booking original = searchOriginalById(uniqueId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "The uniqueId " + uniqueId + " was not found, so the booking could not be cancelled."));
         original.cancel();
         return new Booking(original);
     }
