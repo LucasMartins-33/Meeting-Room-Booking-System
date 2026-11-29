@@ -42,4 +42,8 @@ public class Booking {
     public BookingStatus getBookingStatus() {
         return bookingStatus;
     }
+
+    public void cancel() {
+        this.bookingStatus = BookingStatus.CANCELLED;
+    }
 }
