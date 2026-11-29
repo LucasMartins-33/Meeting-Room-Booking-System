@@ -21,21 +21,30 @@ public class BookingService {
         LocalDateTime now = LocalDateTime.now(clock);
         if (start == null || end == null) {
             throw new IllegalArgumentException("Start and end times are required.");
-        } else if (!roomService.existsById(roomId)) {
+        }
+
+        if (!roomService.existsById(roomId)) {
             throw new IllegalArgumentException("Invalid room ID value! Please enter a valid ID.");
-        } else if (organizerName == null || organizerName.isBlank()) {
+        }
+
+        if (organizerName == null || organizerName.isBlank()) {
             throw new IllegalArgumentException("The name cannot be left empty");
-        } else if (start.isBefore(now)) {
+        }
+
+        if (start.isBefore(now)) {
             throw new IllegalArgumentException(("Booking start time cannot be in the past"));
-        } else if (!start.isBefore(end)) {
+        }
+
+        if (!start.isBefore(end)) {
             throw new IllegalArgumentException("Booking start time must be strictly before end time");
         }
-        for (Booking existing : bookings) {
 
+        for (Booking existing : bookings) {
             if (existing.getRoomId() == roomId && existing.getBookingStatus() == BookingStatus.ACTIVE && start.isBefore(existing.getEndTime()) && end.isAfter(existing.getStartTime())) {
                 throw new IllegalStateException("The chosen room already has a scheduled time.");
             }
         }
+
         Booking booking = new Booking(roomId, organizerName, start, end);
         bookings.add(booking);
         return booking;
