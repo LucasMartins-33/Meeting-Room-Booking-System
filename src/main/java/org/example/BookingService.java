@@ -8,7 +8,7 @@ import java.util.List;
 
 public class BookingService {
 
-    private List<Booking> bookings = new ArrayList<>();
+    private final List<Booking> bookings = new ArrayList<>();
     private final Clock clock;
     private RoomService roomService;
 
