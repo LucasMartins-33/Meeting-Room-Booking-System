@@ -2,10 +2,7 @@ package org.example;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class BookingService {
 
@@ -61,5 +58,14 @@ public class BookingService {
                 .findFirst();
     }
 
+    public List<Booking> findByRoomId(int roomId) {
+        if (!roomService.existsById(roomId)){
+            throw new IllegalArgumentException("The room ID was not found.");
+        }
+        return bookings.stream().filter(booking -> booking.getRoomId() == roomId)
+                .sorted(Comparator.comparing(Booking :: getStartTime)
+                        .thenComparing(Booking :: getUniqueId))
+                .toList();
+    }
 }
 
