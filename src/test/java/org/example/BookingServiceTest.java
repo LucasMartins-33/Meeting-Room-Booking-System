@@ -96,4 +96,24 @@ class BookingServiceTest {
         Assertions.assertEquals
                 ("Invalid room ID value! Please enter a value from 1 to 3.", exception.getMessage());
     }
+
+    @Test
+    void shouldThrowExceptionWhenTheOrganizerNameIsBlank() {
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start = now.plusHours(1);
+        LocalDateTime end = now.plusHours(2);
+        String invalidOrganizerName = " ";
+
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.createBooking(
+                        1, invalidOrganizerName, start, end
+                )
+        );
+        Assertions.assertEquals(
+                "The name cannot be left empty", exception.getMessage()
+        );
+    }
 }
