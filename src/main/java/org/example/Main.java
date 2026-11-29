@@ -23,8 +23,8 @@ public class Main {
                 System.out.println(room.toString());
             }
 
-        } catch (Exception e) {
-            System.out.println("Capacity must be a positive integer");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
 
     }
