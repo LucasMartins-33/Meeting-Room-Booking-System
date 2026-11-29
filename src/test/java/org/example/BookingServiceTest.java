@@ -326,9 +326,12 @@ class BookingServiceTest {
         List<Booking> filteringBookingRoom = bookingService.findByRoomId(1);
 
         // Assert
-        Assertions.assertTrue(filteringBookingRoom.contains(bookingRoom1A));
-        Assertions.assertTrue(filteringBookingRoom.contains(bookingRoom1B));
-        Assertions.assertFalse(filteringBookingRoom.contains(bookingRoom3));
+        List<String> filteredBookingIds = filteringBookingRoom.stream()
+                .map(booking -> booking.getUniqueId())
+                .toList();
+        Assertions.assertTrue(filteredBookingIds.contains(bookingRoom1A.getUniqueId()));
+        Assertions.assertTrue(filteredBookingIds.contains(bookingRoom1B.getUniqueId()));
+        Assertions.assertFalse(filteredBookingIds.contains(bookingRoom3.getUniqueId()));
         Assertions.assertEquals(2, filteringBookingRoom.size());
 
         for (Booking booking : filteringBookingRoom) {
