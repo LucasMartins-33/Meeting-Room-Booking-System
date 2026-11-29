@@ -433,4 +433,29 @@ class BookingServiceTest {
         );
         Assertions.assertEquals("The uniqueId " + unknownId + " was not found, so the booking could not be cancelled.", exception.getMessage());
     }
+
+    @Test
+    void shouldBeIdempotentWhenCancellingTwice(){
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+
+        Booking bookingRoom = bookingService.createBooking(1, "Maria", start, end);
+
+        String uniqueId = bookingRoom.getUniqueId();
+
+        // Act
+        bookingService.cancellationBooking(uniqueId);
+        Booking secondCancelled = Assertions.assertDoesNotThrow(
+                () -> bookingService.cancellationBooking(uniqueId)
+        );
+
+        // Assert
+        Assertions.assertEquals(BookingStatus.CANCELLED, secondCancelled.getBookingStatus());
+
+        Optional<Booking> result = bookingService.searchById(uniqueId);
+        Assertions.assertTrue(result.isPresent());
+        Assertions.assertEquals(BookingStatus.CANCELLED, result.get().getBookingStatus());
+        Assertions.assertEquals(1, bookingService.getBookings().size());
+    }
 }
