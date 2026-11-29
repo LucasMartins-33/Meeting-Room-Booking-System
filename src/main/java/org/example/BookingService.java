@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 public class BookingService {
 
@@ -53,5 +54,12 @@ public class BookingService {
     public List<Booking> getBookings() {
         return Collections.unmodifiableList(this.bookings);
     }
+
+    public Optional<Booking> searchById(String uniqueId) {
+        return bookings.stream()
+                .filter(booking -> booking.getUniqueId().equals(uniqueId))
+                .findFirst();
+    }
+
 }
 
