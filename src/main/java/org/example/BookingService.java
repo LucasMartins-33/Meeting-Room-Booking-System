@@ -67,5 +67,17 @@ public class BookingService {
                         .thenComparing(Booking :: getUniqueId))
                 .toList();
     }
+
+    public Booking cancellationBooking(String uniqueId) {
+
+        if (searchById(uniqueId).isEmpty()){
+            throw new IllegalArgumentException("The uniqueId " + uniqueId + " was not found, so the booking could not be cancelled.");
+        }
+
+        Booking result = searchById(uniqueId).get();
+        result.cancel();
+
+        return result;
+    }
 }
 
