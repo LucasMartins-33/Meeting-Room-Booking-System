@@ -269,4 +269,19 @@ class BookingServiceTest {
         Assertions.assertEquals(end, found.getEndTime());
         Assertions.assertEquals(BookingStatus.ACTIVE, found.getBookingStatus());
     }
+
+    @Test
+    void shouldReturnEmptyWhenBookingIdDoesNotExist(){
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+        bookingService.createBooking(1, "Maria", start, end);
+        String unknownId = "unknown-id";
+
+        // Act
+        Optional<Booking> result = bookingService.searchById(unknownId);
+
+        // Assert
+        Assertions.assertTrue(result.isEmpty());
+    }
 }
