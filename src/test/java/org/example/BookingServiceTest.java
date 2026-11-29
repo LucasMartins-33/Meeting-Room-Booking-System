@@ -8,6 +8,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.*;
+import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -245,5 +247,144 @@ class BookingServiceTest {
                 )
         );
         Assertions.assertEquals(1, bookingService.getBookings().size());
+    }
+
+    @Test
+    void shouldFindExistingBookingWithCorrectFields() {
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+        Booking created = bookingService.createBooking(1, "Maria", start, end);
+
+        // Act
+        Optional<Booking> result = bookingService.searchById(created.getUniqueId());
+
+        // Assert
+        Assertions.assertTrue(result.isPresent());
+        Booking found = result.get();
+        Assertions.assertEquals(created, found);
+        Assertions.assertEquals(created.getUniqueId(), found.getUniqueId());
+        Assertions.assertEquals(1, found.getRoomId());
+        Assertions.assertEquals("Maria", found.getOrganizerName());
+        Assertions.assertEquals(start, found.getStartTime());
+        Assertions.assertEquals(end, found.getEndTime());
+        Assertions.assertEquals(BookingStatus.ACTIVE, found.getBookingStatus());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenBookingIdDoesNotExist(){
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+        bookingService.createBooking(1, "Maria", start, end);
+        String unknownId = "unknown-id";
+
+        // Act
+        Optional<Booking> result = bookingService.searchById(unknownId);
+
+        // Assert
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenRoomHasNoBookings() {
+        // Arrange
+
+        // Act
+        List<Booking> bookingHistory = bookingService.findByRoomId(1);
+
+        // Assert
+        Assertions.assertTrue(bookingHistory.isEmpty());
+    }
+
+    @ParameterizedTest(name = "findByRoomId rejects unknown room ID {0}")
+    @ValueSource (ints = {-1, 0, 4, 10})
+    void shouldThrowExceptionWhenFindingBookingsOfUnknownRoom(int invalidRoomId) {
+        // Arrange
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.findByRoomId(invalidRoomId)
+        );
+        Assertions.assertEquals
+                ("The room ID was not found.", exception.getMessage());
+    }
+
+    @Test
+    void shouldReturnOnlyBookingsOfRequestedRoom() {
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+
+        LocalDateTime start2 = today.atTime(12, 0);
+        LocalDateTime end2 = today.atTime(13, 0);
+
+        Booking bookingRoom1A = bookingService.createBooking(1, "Maria", start, end);
+        Booking bookingRoom1B = bookingService.createBooking(1, "Alex", start2, end2);
+        Booking bookingRoom3 = bookingService.createBooking(3, "Lucas", start, end);
+
+        // Act
+        List<Booking> filteringBookingRoom = bookingService.findByRoomId(1);
+
+        // Assert
+        Assertions.assertTrue(filteringBookingRoom.contains(bookingRoom1A));
+        Assertions.assertTrue(filteringBookingRoom.contains(bookingRoom1B));
+        Assertions.assertFalse(filteringBookingRoom.contains(bookingRoom3));
+        Assertions.assertEquals(2, filteringBookingRoom.size());
+
+        for (Booking booking : filteringBookingRoom) {
+            Assertions.assertEquals(1, booking.getRoomId());
+        }
+    }
+
+    @Test
+    void shouldReturnBookingsOrderedByStartTime() {
+        // Arrange
+        LocalDateTime start1 = today.atTime(17, 0);
+        LocalDateTime end1 = today.atTime(18, 0);
+
+        LocalDateTime start2 = today.atTime(12, 0);
+        LocalDateTime end2 = today.atTime(13, 0);
+
+        LocalDateTime start3 = today.atTime(10, 0);
+        LocalDateTime end3 = today.atTime(11, 0);
+
+        Booking bookingRoomAt17 = bookingService.createBooking(1, "Maria", start1, end1);
+        Booking bookingRoomAt12 = bookingService.createBooking(1, "Alex", start2, end2);
+        Booking bookingRoomAt10 = bookingService.createBooking(1, "Lucas", start3, end3);
+
+        // Act
+        List<Booking> result = bookingService.findByRoomId(1);
+
+        // Assert
+        Assertions.assertEquals(3, result.size());
+        Assertions.assertEquals(bookingRoomAt10, result.get(0));
+        Assertions.assertEquals(bookingRoomAt12, result.get(1));
+        Assertions.assertEquals(bookingRoomAt17, result.get(2));
+    }
+
+    @Test
+    void shouldKeepStoredBookingsUnchangedWhenReturnedListIsModified() {
+        // Arrange
+        LocalDateTime start1 = today.atTime(10, 0);
+        LocalDateTime end1 = today.atTime(11, 0);
+
+        LocalDateTime start2 = today.atTime(12, 0);
+        LocalDateTime end2 = today.atTime(13, 0);
+
+        Booking bookingRoomA1 = bookingService.createBooking(1, "Lucas", start1, end1);
+        Booking bookingRoomA2 = bookingService.createBooking(1, "Maria", start2, end2);
+        Booking extraBooking = new Booking(1, "Alex", today.atTime(15, 0), today.atTime(16, 0));
+        List<Booking> actualList = bookingService.findByRoomId(1);
+
+        // Act & Assert
+        Assertions.assertThrows(
+                UnsupportedOperationException.class, () -> actualList.add(extraBooking)
+        );
+
+        List<Booking> afterAttempt = bookingService.findByRoomId(1);
+        Assertions.assertEquals(2, afterAttempt.size());
+        Assertions.assertEquals(bookingRoomA1, afterAttempt.get(0));
+        Assertions.assertEquals(bookingRoomA2, afterAttempt.get(1));
     }
 }
