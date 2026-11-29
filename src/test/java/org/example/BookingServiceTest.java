@@ -287,4 +287,24 @@ class BookingServiceTest {
         // Assert
         Assertions.assertNotNull(result);
     }
+
+    @Test
+    void shouldNotAddBookingWhenItOverlapsExistingBooking() {
+        // Arrange
+        LocalDateTime start1 = today.atTime(10, 0);
+        LocalDateTime end1 = today.atTime(11, 0);
+
+        LocalDateTime start2 = today.atTime(10, 30);
+        LocalDateTime end2 = today.atTime(11, 30);
+
+        bookingService.createBooking(1, "Maria", start1, end1);
+
+        // Act & Assert
+        Assertions.assertThrows(
+                IllegalStateException.class, () -> bookingService.createBooking(
+                        1, "Lucas", start2, end2
+                )
+        );
+        Assertions.assertEquals(1, bookingService.getBookings().size());
+    }
 }
