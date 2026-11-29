@@ -32,7 +32,7 @@ class BookingServiceTest {
             "09:00, null",
             "null, null"
     }, nullValues = "null")
-    void shouldThrowExceptionWhenStartTimeIsNull(LocalTime startTime, LocalTime endTime) {
+    void shouldThrowExceptionWhenStartOrEndTimeIsNull(LocalTime startTime, LocalTime endTime) {
         // Arrange
         LocalDateTime start = (startTime != null) ? today.atTime(startTime) : null;
         LocalDateTime end = (endTime != null) ? today.atTime(endTime) : null;
