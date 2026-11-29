@@ -389,8 +389,12 @@ class BookingServiceTest {
         );
 
         List<Booking> afterAttempt = bookingService.findByRoomId(1);
+        List<String> afterAttemptIds = afterAttempt.stream()
+                .map(booking -> booking.getUniqueId())
+                .toList();
+
         Assertions.assertEquals(2, afterAttempt.size());
-        Assertions.assertEquals(bookingRoomA1, afterAttempt.get(0));
-        Assertions.assertEquals(bookingRoomA2, afterAttempt.get(1));
+        Assertions.assertEquals(bookingRoomA1.getUniqueId(), afterAttemptIds.get(0));
+        Assertions.assertEquals(bookingRoomA2.getUniqueId(), afterAttemptIds.get(1));
     }
 }
