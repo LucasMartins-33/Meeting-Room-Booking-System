@@ -17,7 +17,7 @@ class BookingServiceTest {
     private BookingService bookingService;
 
     @BeforeEach
-    void setUp(){
+    void setUp() {
         fixedClock = Clock.fixed(Instant.parse("2026-11-20T08:00:00Z"), ZoneId.of("America/Fortaleza"));
         bookingService = new BookingService(fixedClock);
     }
@@ -30,7 +30,7 @@ class BookingServiceTest {
         LocalDateTime end = now.plusHours(2);
 
         // Act
-        Booking result = bookingService.createBooking(1, "Lucas",start, end);
+        Booking result = bookingService.createBooking(1, "Lucas", start, end);
 
         // Assert
         Assertions.assertNotNull(result);
@@ -43,7 +43,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void shouldGenerateUniqueIdsForDifferentBookings(){
+    void shouldGenerateUniqueIdsForDifferentBookings() {
         // Arrange
         LocalDateTime now = LocalDateTime.now(fixedClock);
         LocalDateTime start1 = now.plusHours(1);
@@ -53,7 +53,7 @@ class BookingServiceTest {
         LocalDateTime end2 = now.plusHours(3);
 
         // Act
-        Booking firstBooking = bookingService.createBooking(1, "Lucas",start1, end1);
+        Booking firstBooking = bookingService.createBooking(1, "Lucas", start1, end1);
         Booking secondBooking = bookingService.createBooking(2, "Maria", start2, end2);
 
         // Assert
@@ -62,7 +62,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void  shouldThrowExceptionWhenRoomIdIsLessThanOne(){
+    void shouldThrowExceptionWhenRoomIdIsLessThanOne() {
         // Arrange
         LocalDateTime now = LocalDateTime.now(fixedClock);
         LocalDateTime start = now.plusHours(1);
@@ -80,7 +80,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenRoomIdIsGreaterThanThree(){
+    void shouldThrowExceptionWhenRoomIdIsGreaterThanThree() {
         // Arrange
         LocalDateTime now = LocalDateTime.now(fixedClock);
         LocalDateTime start = now.plusHours(1);
@@ -105,6 +105,25 @@ class BookingServiceTest {
         LocalDateTime end = now.plusHours(2);
         String invalidOrganizerName = " ";
 
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.createBooking(
+                        1, invalidOrganizerName, start, end
+                )
+        );
+        Assertions.assertEquals(
+                "The name cannot be left empty", exception.getMessage()
+        );
+    }
+
+    @Test
+    void shouldThrowExceptionWhenTheOrganizerNameIsNull() {
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start = now.plusHours(1);
+        LocalDateTime end = now.plusHours(2);
+        String invalidOrganizerName = null;
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
