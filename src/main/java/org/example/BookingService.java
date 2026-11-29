@@ -62,10 +62,8 @@ public class BookingService {
     }
 
     public Optional<Booking> searchById(String uniqueId) {
-        return bookings.stream()
-                .filter(booking -> booking.getUniqueId().equals(uniqueId))
-                .map(booking -> new Booking(booking))
-                .findFirst();
+        return searchOriginalById(uniqueId)
+                .map(Booking::new);
     }
 
     public List<Booking> findByRoomId(int roomId) {
