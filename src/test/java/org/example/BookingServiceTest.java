@@ -359,10 +359,14 @@ class BookingServiceTest {
         List<Booking> result = bookingService.findByRoomId(1);
 
         // Assert
+        List<String> returnedBookingIds = result.stream()
+                .map(booking -> booking.getUniqueId())
+                .toList();
+
         Assertions.assertEquals(3, result.size());
-        Assertions.assertEquals(bookingRoomAt10, result.get(0));
-        Assertions.assertEquals(bookingRoomAt12, result.get(1));
-        Assertions.assertEquals(bookingRoomAt17, result.get(2));
+        Assertions.assertEquals(bookingRoomAt10.getUniqueId(), returnedBookingIds.get(0));
+        Assertions.assertEquals(bookingRoomAt12.getUniqueId(), returnedBookingIds.get(1));
+        Assertions.assertEquals(bookingRoomAt17.getUniqueId(), returnedBookingIds.get(2));
     }
 
     @Test
