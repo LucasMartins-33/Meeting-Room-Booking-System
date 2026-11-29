@@ -169,4 +169,22 @@ class BookingServiceTest {
                 "Booking start time must be strictly before end time", exception.getMessage()
         );
     }
+
+    @Test
+    void shouldThrowIllegalStateExceptionWhenRoomIsAlreadyBooked(){
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start = now.plusHours(1);
+        LocalDateTime end = now.plusHours(2);
+
+        bookingService.createBooking(1, "Lucas", start, end);
+
+        // Act & Assert
+        IllegalStateException exception = Assertions.assertThrows(
+                IllegalStateException.class, () -> bookingService.createBooking(
+                        1, "Maria", start, end
+                )
+        );
+        Assertions.assertEquals("The chosen room already has a scheduled time.", exception.getMessage());
+    }
 }
