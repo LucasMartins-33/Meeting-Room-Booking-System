@@ -180,57 +180,29 @@ class BookingServiceTest {
         Assertions.assertEquals("The chosen room already has a scheduled time.", exception.getMessage());
     }
 
-    @Test
-    void shouldCreateBookingSuccessfullyWhenSameTimeButDifferentRoom(){
+    @ParameterizedTest(name = "Should create booking for room {3} ({4}-{5}) alongside existing room {0} ({1}-{2})")
+    @CsvSource({
+            "1, 10:00, 11:00, 2, 10:00, 11:00",
+            "1, 10:00, 11:00, 1, 11:00, 12:00",
+            "1, 10:00, 11:00, 1, 09:00, 10:00"
+    })
+    void shouldCreateBookingSuccessfullyWhenNoConflict(int existingRoomId, LocalTime existingStartTime, LocalTime existingEndTime,
+                                                       int newRoomId, LocalTime newStartTime, LocalTime newEndTime){
         // Arrange
-        LocalDateTime start = today.atTime(10, 0);
-        LocalDateTime end = today.atTime(11, 0);
+        LocalDateTime existingStart  = today.atTime(existingStartTime);
+        LocalDateTime existingEnd = today.atTime(existingEndTime);
 
-        bookingService.createBooking(1, "Lucas", start, end);
+        bookingService.createBooking(existingRoomId, "Lucas", existingStart, existingEnd);
+
+        LocalDateTime newStart = today.atTime(newStartTime);
+        LocalDateTime newEnd = today.atTime(newEndTime);
 
         // Act
-        Booking result = bookingService.createBooking(2, "Maria", start, end);
+        Booking result = bookingService.createBooking(newRoomId, "Maria", newStart, newEnd);
 
         // Assert
         Assertions.assertNotNull(result);
-        Assertions.assertEquals(2, result.getRoomId());
-    }
-
-    @Test
-    void shouldCreateBookingSuccessfullyWhenStartTimeEqualsExistingEndTime(){
-        // Arrange
-        LocalDateTime start1 = today.atTime(10, 0);
-        LocalDateTime end1 = today.atTime(11, 0);
-
-        LocalDateTime start2 = today.atTime(11, 0);
-        LocalDateTime end2 = today.atTime(12, 0);
-
-        bookingService.createBooking(1, "Lucas", start1, end1);
-
-        // Act
-        Booking result = bookingService.createBooking(1, "Maria", start2, end2);
-
-        // Assert
-        Assertions.assertNotNull(result);
-    }
-
-    @Test
-    void shouldCreateBookingSuccessfullyWhenEndTimeEqualsExistingStartTime(){
-        // Arrange
-        LocalDateTime start1 = today.atTime(10, 0);
-        LocalDateTime end1 = today.atTime(11, 0);
-
-        LocalDateTime start2 = today.atTime(9, 0);
-        LocalDateTime end2 = today.atTime(10, 0);
-
-
-        bookingService.createBooking(1, "Lucas", start1, end1);
-
-        // Act
-        Booking result = bookingService.createBooking(1, "Maria", start2, end2);
-
-        // Assert
-        Assertions.assertNotNull(result);
+        Assertions.assertEquals(newRoomId, result.getRoomId());
     }
 
     @Test
