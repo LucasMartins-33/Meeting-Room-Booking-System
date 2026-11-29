@@ -307,4 +307,24 @@ class BookingServiceTest {
         );
         Assertions.assertEquals(1, bookingService.getBookings().size());
     }
+
+    @Test
+    void shouldNotAddBookingWhenStartTimeIsNull() {
+        // Arrange
+        LocalDateTime start1 = today.atTime(10, 0);
+        LocalDateTime end1 = today.atTime(11, 0);
+
+        LocalDateTime start2 = null;
+        LocalDateTime end2 = today.atTime(11, 30);
+
+        bookingService.createBooking(1, "Maria", start1, end1);
+
+        // Act & Assert
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.createBooking(
+                        2, "Lucas", start2, end2
+                )
+        );
+        Assertions.assertEquals(1, bookingService.getBookings().size());
+    }
 }
