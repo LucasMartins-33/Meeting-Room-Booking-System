@@ -66,6 +66,7 @@ public class BookingService {
             throw new IllegalArgumentException("The room ID was not found.");
         }
         return bookings.stream().filter(booking -> booking.getRoomId() == roomId)
+                .map(booking -> new Booking(booking))
                 .sorted(Comparator.comparing(Booking :: getStartTime)
                         .thenComparing(Booking :: getUniqueId))
                 .toList();
