@@ -44,18 +44,26 @@ public class BookingService {
         }
 
         Booking booking = new Booking(roomId, organizerName, start, end);
+        Booking copyBooking = new Booking(booking);
         bookings.add(booking);
-        return booking;
+        return copyBooking;
     }
 
     public List<Booking> getBookings() {
-        return Collections.unmodifiableList(this.bookings);
+        return bookings.stream()
+                .map(booking -> new Booking(booking))
+                .toList();
     }
 
-    public Optional<Booking> searchById(String uniqueId) {
+    private Optional<Booking> searchOriginalById(String uniqueId){
         return bookings.stream()
                 .filter(booking -> booking.getUniqueId().equals(uniqueId))
                 .findFirst();
+    }
+
+    public Optional<Booking> searchById(String uniqueId) {
+        return searchOriginalById(uniqueId)
+                .map(Booking::new);
     }
 
     public List<Booking> findByRoomId(int roomId) {
@@ -63,9 +71,19 @@ public class BookingService {
             throw new IllegalArgumentException("The room ID was not found.");
         }
         return bookings.stream().filter(booking -> booking.getRoomId() == roomId)
+                .map(booking -> new Booking(booking))
                 .sorted(Comparator.comparing(Booking :: getStartTime)
                         .thenComparing(Booking :: getUniqueId))
                 .toList();
+    }
+
+    public Booking cancellationBooking(String uniqueId) {
+
+        Booking original = searchOriginalById(uniqueId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "The uniqueId " + uniqueId + " was not found, so the booking could not be cancelled."));
+        original.cancel();
+        return new Booking(original);
     }
 }
 
