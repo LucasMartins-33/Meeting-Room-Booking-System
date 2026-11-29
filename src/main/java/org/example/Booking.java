@@ -5,19 +5,31 @@ import java.util.UUID;
 
 public class Booking {
 
-    private final String uniqueId = UUID.randomUUID().toString();
+    private final String uniqueId;
     private final int roomId;
     private final String organizerName;
     private final LocalDateTime startTime;
     private final LocalDateTime endTime;
-    private BookingStatus bookingStatus = BookingStatus.ACTIVE;
+    private BookingStatus bookingStatus;
 
     public Booking(int roomId, String organizerName, LocalDateTime startTime, LocalDateTime endTime) {
+        this.uniqueId = UUID.randomUUID().toString();
         this.roomId = roomId;
         this.organizerName = organizerName;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.bookingStatus = BookingStatus.ACTIVE;
     }
+
+    Booking(Booking originalBooking) {
+        this.uniqueId = originalBooking.uniqueId;
+        this.roomId = originalBooking.roomId;
+        this.organizerName = originalBooking.organizerName;
+        this.startTime = originalBooking.startTime;
+        this.endTime = originalBooking.endTime;
+        this.bookingStatus = originalBooking.bookingStatus;
+    }
+
 
     public String getUniqueId() {
         return uniqueId;
