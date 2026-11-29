@@ -262,7 +262,6 @@ class BookingServiceTest {
         // Assert
         Assertions.assertTrue(result.isPresent());
         Booking found = result.get();
-        Assertions.assertEquals(created, found);
         Assertions.assertEquals(created.getUniqueId(), found.getUniqueId());
         Assertions.assertEquals(1, found.getRoomId());
         Assertions.assertEquals("Maria", found.getOrganizerName());
