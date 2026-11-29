@@ -6,7 +6,7 @@ import java.util.List;
 
 public class RoomService {
 
-    List<Room> rooms = new ArrayList<>();
+    private final List<Room> rooms = new ArrayList<>();
 
     public RoomService() {
         rooms.add(new Room(1, "Oak", 2));
