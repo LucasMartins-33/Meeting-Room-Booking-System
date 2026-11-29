@@ -562,4 +562,22 @@ class BookingServiceTest {
         Assertions.assertTrue(storedBooking1B.isPresent());
         Assertions.assertEquals(BookingStatus.ACTIVE, storedBooking1B.get().getBookingStatus());
     }
+
+    @Test
+    void shouldNotChangeStoredBookingWhenCancellingReturnedCopy(){
+        // Arrange
+        LocalDateTime start = today.atTime(10, 0);
+        LocalDateTime end = today.atTime(11, 0);
+        Booking bookingRoom = bookingService.createBooking(1, "Maria", start, end);
+
+        // Act
+        bookingRoom.cancel();
+
+        // Assert
+        Assertions.assertEquals(BookingStatus.CANCELLED, bookingRoom.getBookingStatus());
+
+        Optional<Booking> storedBooking = bookingService.searchById(bookingRoom.getUniqueId());
+        Assertions.assertTrue(storedBooking.isPresent());
+        Assertions.assertEquals(BookingStatus.ACTIVE, storedBooking.get().getBookingStatus());
+    }
 }
