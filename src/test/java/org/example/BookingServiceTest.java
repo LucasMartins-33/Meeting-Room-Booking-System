@@ -151,4 +151,22 @@ class BookingServiceTest {
         );
         Assertions.assertEquals("Booking start time cannot be in the past", exception.getMessage());
     }
+
+    @Test
+    void shouldThrowExceptionWhenStartTimeIsEqualToTheEndTime(){
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start = now.plusHours(1);
+        LocalDateTime end = now.plusHours(1);
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.createBooking(
+                        1, "Maria", start, end
+                )
+        );
+        Assertions.assertEquals(
+                "Booking start time must be strictly before end time", exception.getMessage()
+        );
+    }
 }
