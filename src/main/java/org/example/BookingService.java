@@ -50,7 +50,9 @@ public class BookingService {
     }
 
     public List<Booking> getBookings() {
-        return Collections.unmodifiableList(this.bookings);
+        return bookings.stream()
+                .map(booking -> new Booking(booking))
+                .toList();
     }
 
     public Optional<Booking> searchById(String uniqueId) {
