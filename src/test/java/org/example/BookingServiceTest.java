@@ -187,4 +187,21 @@ class BookingServiceTest {
         );
         Assertions.assertEquals("The chosen room already has a scheduled time.", exception.getMessage());
     }
+
+    @Test
+    void shouldCreateBookingSuccessfullyWhenSameTimeButDifferentRoom(){
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start = now.plusHours(1);
+        LocalDateTime end = now.plusHours(2);
+
+        bookingService.createBooking(1, "Lucas", start, end);
+
+        // Act
+        Booking result = bookingService.createBooking(2, "Maria", start, end);
+
+        // Assert
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(2, result.getRoomId());
+    }
 }
