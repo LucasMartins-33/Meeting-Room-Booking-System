@@ -272,4 +272,23 @@ class BookingServiceTest {
         // Assert
         Assertions.assertNotNull(result);
     }
+
+    @Test
+    void shouldCreateBookingSuccessfullyWhenEndTimeEqualsExistingStartTime(){
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start1 = now.plusHours(2);
+        LocalDateTime end1 = now.plusHours(3);
+
+        LocalDateTime start2 = now.plusHours(1);
+        LocalDateTime end2 = now.plusHours(2);
+
+        bookingService.createBooking(1, "Lucas", start1, end1);
+
+        // Act
+        Booking result = bookingService.createBooking(1, "Maria", start2, end2);
+
+        // Assert
+        Assertions.assertNotNull(result);
+    }
 }
