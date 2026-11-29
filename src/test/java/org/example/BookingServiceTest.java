@@ -26,27 +26,16 @@ class BookingServiceTest {
         bookingService = new BookingService(fixedClock);
     }
 
-    @Test
-    void shouldThrowExceptionWhenStartTimeIsNull(){
+    @ParameterizedTest(name = "Should throw exception when start={0} or end={1}")
+    @CsvSource(value = {
+            "null, 10:00",
+            "09:00, null",
+            "null, null"
+    }, nullValues = "null")
+    void shouldThrowExceptionWhenStartTimeIsNull(LocalTime startTime, LocalTime endTime) {
         // Arrange
-        LocalDateTime start = null;
-        LocalDateTime end = today.atTime(10, 0);
-
-
-        // Act & Assert
-        IllegalArgumentException exception = Assertions.assertThrows(
-                IllegalArgumentException.class, () -> bookingService.createBooking(
-                        1, "Maria", start, end
-                )
-        );
-        Assertions.assertEquals("Start and end times are required.", exception.getMessage());
-    }
-
-    @Test
-    void shouldThrowExceptionWhenEndTimeIsNull(){
-        // Arrange
-        LocalDateTime start = today.atTime(9, 0);
-        LocalDateTime end = null;
+        LocalDateTime start = (startTime != null) ? today.atTime(startTime) : null;
+        LocalDateTime end = (endTime != null) ? today.atTime(endTime) : null;
 
         // Act & Assert
         IllegalArgumentException exception = Assertions.assertThrows(
