@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.*;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -283,5 +284,16 @@ class BookingServiceTest {
 
         // Assert
         Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenRoomHasNoBookings() {
+        // Arrange
+
+        // Act
+        List<Booking> bookingHistory = bookingService.findByRoomId(1);
+
+        // Assert
+        Assertions.assertTrue(bookingHistory.isEmpty());
     }
 }
