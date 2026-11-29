@@ -78,4 +78,22 @@ class BookingServiceTest {
         Assertions.assertEquals
                 ("Invalid room ID value! Please enter a value from 1 to 3.", exception.getMessage());
     }
+
+    @Test
+    void shouldThrowExceptionWhenRoomIdIsGreaterThanThree(){
+        // Arrange
+        LocalDateTime now = LocalDateTime.now(fixedClock);
+        LocalDateTime start = now.plusHours(1);
+        LocalDateTime end = now.plusHours(2);
+        int invalidRoomId = 4;
+
+        // Act & Assert
+        IllegalArgumentException exception = Assertions.assertThrows(
+                IllegalArgumentException.class, () -> bookingService.createBooking(
+                        invalidRoomId, "Mary", start, end
+                )
+        );
+        Assertions.assertEquals
+                ("Invalid room ID value! Please enter a value from 1 to 3.", exception.getMessage());
+    }
 }
